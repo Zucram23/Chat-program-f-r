@@ -40,9 +40,17 @@ public class Client {
             });
             receiveThread.start();
 
+            boolean watingForUsername = true;
+
             String input;
             while ((input = scanner.nextLine()) != null) {
                 if (input.trim().isEmpty()) continue;
+
+                if (watingForUsername) {
+                    writer.println(input);
+                    watingForUsername = false;
+                    continue;
+                }
 
                 // Protocol command handling
                 if (input.startsWith("/login ")) {
