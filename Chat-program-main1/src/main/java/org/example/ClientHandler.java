@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.*;
-import java.net.*;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -275,44 +274,8 @@ public class ClientHandler implements Runnable {
             cleanup();
         }
     }
-    private void handleCommand(String command) {
-        String[] parts = command.split(" ", 2);
-        String cmd = parts[0].toLowerCase();
 
-        // Special handling for commands with parameters
-        if (cmd.equals("/join")) {
-            if (parts.length > 1) {
-                joinRoom(parts[1]);
-            } else {
-                sendMessage("Usage: /join <roomname>");
-            }
-            return;
-        }
 
-        // Use command map for simple commands
-        Runnable commandAction = commandMap.get(cmd);
-        if (commandAction != null) {
-            commandAction.run();
-        } else {
-            sendMessage("Unknown command: " + cmd);
-            sendMessage("Type /help for available commands.");
-        }
-    }
-    private void handleChatMessage(String message) {
-        if (currentRoom != null) {
-            String formattedMessage = username + ": " + message;
-
-            // Log til server konsol
-            System.out.println("[" + currentRoom.getRoomName() + "] " + formattedMessage);
-
-            currentRoom.broadcastToRoom(formattedMessage, this);
-            sendMessage("[You]: " + message);
-        } else {
-            sendMessage(" You are not in any room!");
-            sendMessage(" Use /join <roomname> to join a room");
-            sendMessage(" Available rooms: /rooms");
-        }
-    }
     private void sendHelpMessage() {
         sendMessage("=== CHAT COMMANDS ===\n" +
                 "/join <room>  - Join a room (Lobby, testRoom1, testRoom2, testRoom3, testRoom4)\n" +

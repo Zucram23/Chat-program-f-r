@@ -1,6 +1,5 @@
 package org.example;
 import java.net.*;
-import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,27 +27,13 @@ public class Server {
     }
 
     public ClientHandler findClientByUsername(String username) {
-        System.out.println("🔍 DEBUG: Looking for user: '" + username + "'");
-        System.out.println("🔍 DEBUG: Available users:");
-
         for (ClientHandler client : clients) {
             System.out.println("  - '" + client.getUsername() + "'");
             if (client.getUsername().equalsIgnoreCase(username)) {
-                System.out.println("✅ DEBUG: Found match!");
                 return client;
             }
         }
-        System.out.println("❌ DEBUG: No match found");
         return null;
-    }
-
-    public void broadcastMessage(String message, ClientHandler sender) {
-        System.out.println("Broadcasting message: " + message);
-        for (ClientHandler client : clients) {
-            if (client != sender) {
-                client.sendMessage(message);
-            }
-        }
     }
 
     // Start a thread that prints server statistics every 5 minutes
