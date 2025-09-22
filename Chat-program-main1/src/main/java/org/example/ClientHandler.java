@@ -65,6 +65,113 @@ public class ClientHandler implements Runnable {
     public void setCurrentRoom(Room room) {
         this.currentRoom = room;
     }
+
+    private void handleParsedMessage(Message msg) {
+        switch (msg.getType()) {
+
+            case LOGIN: {
+
+                String user = msg.getPayloadParts().size() > 0 ? msg.getPayloadParts().get(0) : "";
+
+                this.username = (user == null || user.isBlank()) ? this.getClientId() : user;
+
+                sendMessage("Hello " + username + "! You are now connected.");
+
+                if (roomManager.joinRoom(this, "Lobby")) {
+
+                    this.setCurrentRoom(roomManager.findRoomByName("Lobby"));
+
+                    sendMessage("You automatically joined the Lobby room!");
+                }
+                break;
+            }
+
+            case JOIN_ROOM: {
+
+                String roomName = msg.firstPayload();
+
+                if (roomName == null || roomName.isBlank()) {
+                    sendMessage("Usage: JOIN_ROOM requires a room name");
+                    return;
+
+                }
+                joinRoom(roomName);
+                break;
+            }
+            case TEXT: {
+
+                if (getCurrentRoom() == null) {
+
+                    sendMessage("You are not in any room. Use JOIN_ROOM first.");
+
+                    return;
+
+                }
+
+                String content = String.join("|", msg.getPayloadParts()); // bevar alt
+
+                String formatted = getUsername() + ": " + content;
+
+                getCurrentRoom().broadcastToRoom(formatted, this);
+
+                sendMessage("[You]: " + content);
+
+                break;
+
+            }
+            case EMOJI: {
+
+                String emoji = msg.firstPayload();
+
+                if (getCurrentRoom() != null) {
+
+                    String formatted = getUsername() + " " + (emoji == null ? "" : emoji);
+                    getCurrentRoom().broadcastToRoom(formatted, this);
+                    sendMessage("[You] " + emoji);
+                }
+                break;
+            }
+
+            case PRIVATE: {
+                // payload: targetUsername | message...
+                if (msg.getPayloadParts().size() < 2) {
+
+                    sendMessage("PRIVATE needs: target|message");
+                    return;
+                }
+
+                String target = msg.getPayloadParts().get(0);
+                String content = String.join("|", msg.getPayloadParts().subList(1, msg.getPayloadParts().size()));
+                ClientHandler other = server.findClientByUsername(target);
+                if (other == null) {
+                    sendMessage("User not found: " + target);
+                } else {
+
+                    other.sendMessage("[PM from " + getUsername() + "]: " + content);
+
+                    sendMessage("[PM to " + target + "]: " + content);
+                }
+                break;
+            }
+            case FILE_TRANSFER: {
+                // payload: filename | size
+                // 1) parse metadata
+                if (msg.getPayloadParts().size() < 2) {
+                    sendMessage("FILE_TRANSFER needs: filename|size");
+                    return;
+                }
+                String filename = msg.getPayloadParts().get(0);
+                long size = Long.parseLong(msg.getPayloadParts().get(1));
+                sendMessage("OK SEND " + filename + " " + size + " bytes");
+                // 2) Læs præcis 'size' bytes fra socket.getInputStream() her (uden readLine)
+                // 3) Gem til disk / send til modtagere
+                // (Hold det evt. som TODO indtil resten kører)
+                break;
+            }
+        }
+    }
+
+
     @Override
     public void run() {
         try {
@@ -89,10 +196,11 @@ public class ClientHandler implements Runnable {
 
             String message;
             while ((message = reader.readLine()) != null) {
-                if (message.startsWith("/")) {
-                    handleCommand(message);
-                } else {
-                    handleChatMessage(message);
+                try{
+                    Message msg = Message.parse(message);
+                    handleParsedMessage(msg);
+                } catch (Exception e){
+                    sendMessage("[ERROR]: " + e.getMessage());
                 }
             }
 
