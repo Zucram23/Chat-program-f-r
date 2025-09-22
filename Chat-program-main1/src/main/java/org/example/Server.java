@@ -28,11 +28,17 @@ public class Server {
     }
 
     public ClientHandler findClientByUsername(String username) {
+        System.out.println("🔍 DEBUG: Looking for user: '" + username + "'");
+        System.out.println("🔍 DEBUG: Available users:");
+
         for (ClientHandler client : clients) {
+            System.out.println("  - '" + client.getUsername() + "'");
             if (client.getUsername().equalsIgnoreCase(username)) {
+                System.out.println("✅ DEBUG: Found match!");
                 return client;
             }
         }
+        System.out.println("❌ DEBUG: No match found");
         return null;
     }
 

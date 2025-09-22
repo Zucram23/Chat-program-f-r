@@ -70,7 +70,7 @@ public class Client {
                         String recipient = parts[1];
                         String message = parts[2];
                         Message privateMsg = Message.of(clientId, MessageType.PRIVATE,
-                                String.valueOf(List.of(recipient, message)));
+                                recipient+ "|"+  message);
                         writer.println(privateMsg.toLine());
                     } else {
                         System.out.println("Usage: /pm <username> <message>");
