@@ -40,69 +40,47 @@ public class Client {
             });
             receiveThread.start();
 
-            boolean watingForUsername = true;
+
 
             String input;
-            while ((input = scanner.nextLine()) != null) {
-                if (input.trim().isEmpty()) continue;
 
+            while ((input = scanner.nextLine()) != null) {
+
+                boolean watingForUsername = true;
                 if (watingForUsername) {
                     writer.println(input);
                     watingForUsername = false;
                     continue;
                 }
 
-                // Protocol command handling
                 if (input.startsWith("/login ")) {
-                    String[] parts = input.split("\\s+", 3);
-                    String username = parts.length > 1 ? parts[1] : "";
-                    String password = parts.length > 2 ? parts[2] : "";
 
-                    Message loginMsg;
-                    if (!password.isEmpty()) {
-                        loginMsg = Message.of(clientId, MessageType.LOGIN,
-                                String.valueOf(List.of(username, password)));
-                    } else {
-                        loginMsg = Message.of(clientId, MessageType.LOGIN, username);
-                    }
-                    writer.println(loginMsg.toLine());
+                    // /login bob hunter2
+
+                    String[] toks = input.split("\\s+", 3);
+
+                    String user = toks.length > 1 ? toks[1] : "";
+
+                    String pass = toks.length > 2 ? toks[2] : "";
+
+                    String line = Message.ofNow(clientId, Message.MessageType.LOGIN, user, pass).toLine();
+
+                    writer.println(line);
 
                 } else if (input.startsWith("/join ")) {
-                    String roomName = input.substring(6).trim();
-                    Message joinMsg = Message.of(clientId, MessageType.JOIN_ROOM, roomName);
-                    writer.println(joinMsg.toLine());
 
-                } else if (input.startsWith("/pm ")) {
-                    String[] parts = input.split("\\s+", 3);
-                    if (parts.length >= 3) {
-                        String recipient = parts[1];
-                        String message = parts[2];
-                        Message privateMsg = Message.of(clientId, MessageType.PRIVATE,
-                                recipient+ "|"+  message);
-                        writer.println(privateMsg.toLine());
-                    } else {
-                        System.out.println("Usage: /pm <username> <message>");
-                    }
+                    String room = input.substring(6).trim();
 
-                } else if (input.startsWith(":") && input.endsWith(":")) {
-                    // Emoji message
-                    Message emojiMsg = Message.of(clientId, MessageType.EMOJI, input);
-                    writer.println(emojiMsg.toLine());
+                    String line = Message.ofNow(clientId, Message.MessageType.JOIN_ROOM, room).toLine();
 
-                } else if (isFileMessage(input)) {
-                    // File transfer message
-                    Message fileMsg = Message.of(clientId, MessageType.FILE_TRANSFER,
-                            String.valueOf(List.of(input, "0"))); // 0 size for demo
-                    writer.println(fileMsg.toLine());
-
-                } else if (input.startsWith("/")) {
-                    // Traditional commands - send as is
-                    writer.println(input);
+                    writer.println(line);
 
                 } else {
-                    // Regular text message
-                    Message textMsg = Message.of(clientId, MessageType.TEXT, input);
-                    writer.println(textMsg.toLine());
+                    // almindelig tekst
+
+                    String line = Message.ofNow(clientId, Message.MessageType.TEXT, input).toLine();
+
+                    writer.println(line);
                 }
             }
 
